@@ -13,7 +13,7 @@ const TRAITS: Trait[] = [
   { trait: "Resilience", proof: "Three countries in three years, starting from scratch each time.", img: "/images/catherine-harbour.jpg", pos: "center 30%" },
   { trait: "Resourcefulness", proof: "From a mountain city with limited access to running AI tools in client work every day.", img: "/images/certs/agentic-ai-build-week.jpg", wide: true },
   { trait: "Hustle", proof: "Account manager, growth intern and peer mentor, all while studying.", img: "/images/catherine-certificate.jpg", pos: "center 30%" },
-  { trait: "Ambition", proof: "Always moving to the bigger market.", img: "/images/catherine-about.jpg", pos: "center 25%" },
+  { trait: "Ambition", proof: "Always moving to the bigger market.", img: "/images/experience/ascendant-fintech-award.jpg", square: true },
   { trait: "Smart work", proof: "Revisions cut by 75% by fixing the process, not working longer.", img: "/images/leadership/watt-the-hack-poster-sm.jpg", peak: true, square: true },
 ];
 
