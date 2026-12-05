@@ -54,6 +54,7 @@ export function TheDoubt() {
     const text = el.querySelector<HTMLElement>("[data-text]")!;
     const foot = el.querySelector<HTMLElement>("[data-foot]")!;
     const glow = el.querySelector<HTMLElement>("[data-glow]")!;
+    const photo = el.querySelector<HTMLElement>("[data-photo]")!;
     const veil = el.querySelector<HTMLElement>("[data-veil]")!;
     const hills = Array.from(el.querySelectorAll<SVGSVGElement>("[data-ridge]"));
 
@@ -68,6 +69,9 @@ export function TheDoubt() {
         (h.lastElementChild as SVGPathElement).style.opacity = (up * (k < 2 ? 0.9 : 0.4)).toFixed(3);
       });
       veil.style.opacity = (down * 0.55 * (1 - up)).toFixed(3);
+      // Over the ridge: the mountain photo opens up behind the win, settling from a slight push-in.
+      photo.style.opacity = up.toFixed(3);
+      photo.style.transform = `scale(${mix(1.14, 1, up).toFixed(3)})`;
       stage.style.background = `linear-gradient(180deg, #0E1216 ${mix(0, 40, up).toFixed(0)}%, ${up > 0 ? "#5C3A24" : "#222A32"} ${mix(100, 82, up).toFixed(0)}%)`;
       glow.style.background = `radial-gradient(60% ${(10 + up * 40).toFixed(0)}% at 50% ${mix(100, 72, up).toFixed(0)}%, rgba(247, 221, 168, ${(up * 0.9).toFixed(3)}), rgba(217, 139, 50, ${(up * 0.55).toFixed(3)}) 35%, transparent 70%)`;
     };
@@ -118,6 +122,7 @@ export function TheDoubt() {
   return (
     <section ref={section} aria-label="The doubt" className="doubt relative motion-safe:h-[440svh]">
       <div data-stage className="doubt-stage">
+        <div data-photo aria-hidden className="doubt-photo" />
         <div data-glow aria-hidden className="doubt-glow" />
         <div aria-hidden className="doubt-ridges">
           {RIDGES.map((d, k) => (

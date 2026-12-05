@@ -223,6 +223,11 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
 .doubt-glow, .doubt-veil, .doubt-ridges { position: absolute; inset: 0; pointer-events: none; }
 .doubt-glow { background: radial-gradient(60% 50% at 50% 72%, rgba(247, 221, 168, 0.9), rgba(217, 139, 50, 0.55) 35%, transparent 70%); }
 .doubt-veil { background: var(--color-night); opacity: 0; }
+/* The view over the ridge (Catherine's photo, Dec 2026): opens behind "#1 globally." with a dark scrim so the gold
+   line and the certificate stay readable. The sunrise glow tints it warm (soft-light) rather than washing it out. */
+.doubt-photo { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: url("/images/doubt-ridge.jpg") center 38% / cover no-repeat; will-change: transform, opacity; }
+.doubt-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 18, 22, 0.7), rgba(14, 18, 22, 0.45) 45%, rgba(14, 18, 22, 0.8)); }
+.doubt-glow { mix-blend-mode: soft-light; }
 .doubt-ridges svg { position: absolute; left: -5%; bottom: 0; width: 110%; height: 70%; will-change: transform; }
 .doubt-ridges svg:nth-child(1) { transform: translateY(60vh); } .doubt-ridges svg:nth-child(2) { transform: translateY(80vh); }
 .doubt-ridges svg:nth-child(3) { transform: translateY(100vh); } .doubt-ridges svg:nth-child(4) { transform: translateY(120vh); }
@@ -256,7 +261,7 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
 .doubt-foot img { width: min(440px, 84vw, 52vh * 1.78); border-radius: 8px; box-shadow: 0 30px 80px rgba(14, 18, 22, 0.7), 0 0 0 1px rgba(240, 194, 122, 0.2); }
 .doubt-foot p { margin-top: 18px; color: var(--color-paper); opacity: 0.8; }
 .doubt-foot em { display: block; margin-top: 6px; font-family: var(--font-fraunces), Georgia, serif; font-style: italic; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.2; color: var(--color-honey); text-shadow: 0 2px 20px rgba(14, 18, 22, 0.7); }
-@media (prefers-reduced-motion: reduce) { .doubt-foot { transition: none; } .doubt-stage { position: relative; } }
+@media (prefers-reduced-motion: reduce) { .doubt-foot { transition: none; } .doubt-stage { position: relative; } .doubt-photo { opacity: 1; } }
 
 /* About intro: portrait with her quote laid over the lower third. */
 .about-portrait {
