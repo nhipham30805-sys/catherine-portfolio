@@ -17,13 +17,9 @@ function PeakGlyph({ level }: { level: number }) {
   );
 }
 
+// Catherine's photo as the brand mark (Dec 2026, replaced the mountain icon): a small round portrait with a gold ring.
 function BrandMark() {
-  return (
-    <svg className="h-[18px] w-[22px] shrink-0" viewBox="0 0 22 18" aria-hidden>
-      <path d="M0 18 8 3l4 7 3-4 7 12Z" fill="#D98B32" />
-      <circle cx="17.5" cy="2.5" r="1.6" fill="#F0C27A" />
-    </svg>
-  );
+  return <img src="/images/catherine-avatar.jpg" alt="" width={34} height={34} className="nav-avatar" />;
 }
 
 export default function Nav() {
