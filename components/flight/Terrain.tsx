@@ -418,7 +418,9 @@ export default function Terrain({
       const dt = last ? Math.min(100, now - last) : 16;
       const delta = target - current;
       // Time-based, so slow machines settle just as quickly as fast ones.
-      current = Math.abs(delta) < 0.00004 ? target : current + delta * (1 - Math.exp(-dt / 220));
+      // Smart lag (Dec 2026): a big gap (a fast scroller) shortens the lag so the camera never trails far behind.
+      const lag = 220 / (1 + Math.abs(delta) * 30);
+      current = Math.abs(delta) < 0.00004 ? target : current + delta * (1 - Math.exp(-dt / lag));
 
       // Parked at a place, the camera circles it on its own. Arriving or leaving, it eases back behind the place.
       let circling = false;

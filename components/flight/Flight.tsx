@@ -148,6 +148,99 @@ export default function Flight() {
     return () => st.kill();
   }, [reduced, backdrop]);
 
+  // Smooth scrolling inside the Flight (Catherine, Dec 2026). Only while the Flight is on screen, the page glides
+  // about 0.8s after the wheel stops; fast scrollers get a quicker catch-up so it never feels stuck. When someone
+  // stops just short of (or just past) a place, the camera drifts on its own to rest on it. It never takes over
+  // while they are scrolling: any wheel or touch cancels the drift.
+  useEffect(() => {
+    const el = section.current;
+    if (!el || reduced) return;
+    // The page's smooth scroller starts just after this component, so wait a few frames for it.
+    let stop = () => {};
+    let tries = 0;
+    let wait = 0;
+    const hook = () => {
+      const lenis = window.__lenis;
+      if (lenis) stop = glide(el, lenis);
+      else if (++tries < 60) wait = requestAnimationFrame(hook);
+    };
+    hook();
+    return () => {
+      cancelAnimationFrame(wait);
+      stop();
+    };
+  }, [reduced]);
+
+  const glide = (el: HTMLElement, lenis: NonNullable<typeof window.__lenis>) => {
+    const before = lenis.options.lerp;
+    const SLOW = 0.055; // ~0.8s glide
+    const FAST = 0.16; // quick catch-up for a hard flick
+    let inside = false;
+    let idle = 0;
+    let settling = false;
+    let goal = 0;
+
+    const settle = () => {
+      if (!inside || settling) return;
+      const vh = innerHeight;
+      const span = el.offsetHeight - vh;
+      const y = scrollY - el.offsetTop;
+      if (span <= 0 || y < 0 || y > span) return;
+      // The closest place edge within about a third of a screen wins.
+      let best: number | null = null;
+      let gap = 0.35 * vh;
+      for (const s of STATIONS) {
+        const a = undwell(s.from) * span;
+        const b = undwell(s.to) * span;
+        if (y >= a && y <= b) return; // already parked at a place
+        const inset = Math.min(0.2 * vh, (b - a) * 0.35);
+        if (y < a && a - y <= gap) [best, gap] = [a + inset, a - y];
+        if (y > b && y - b <= gap) [best, gap] = [b - inset, y - b];
+      }
+      if (best === null) return;
+      const dist = Math.abs(best - y);
+      settling = true;
+      goal = el.offsetTop + best;
+      lenis.scrollTo(goal, {
+        duration: Math.min(1.2, 0.6 + (dist / vh) * 0.8),
+        easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
+        onComplete: () => void (settling = false),
+      });
+    };
+
+    const onScroll = () => {
+      if (!inside) return;
+      // Anything else moving the page (a click on a chapter dot, a jump) ends the drift.
+      if (settling && Math.abs(lenis.targetScroll - goal) > 1) settling = false;
+      if (!settling) lenis.options.lerp = SLOW + Math.min(FAST - SLOW, Math.abs(lenis.velocity) / 350);
+      clearTimeout(idle);
+      idle = window.setTimeout(settle, 260);
+    };
+    // A wheel or touch cancels a drift in progress: Lenis's own input replaces the drift's target.
+    const interrupt = () => void (settling = false);
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: "top bottom",
+      end: "bottom top",
+      onToggle: (self) => {
+        inside = self.isActive;
+        lenis.options.lerp = inside ? SLOW : before;
+        if (!inside) clearTimeout(idle);
+      },
+    });
+    lenis.on("scroll", onScroll);
+    addEventListener("wheel", interrupt, { passive: true });
+    addEventListener("touchstart", interrupt, { passive: true });
+    return () => {
+      st.kill();
+      clearTimeout(idle);
+      lenis.off("scroll", onScroll);
+      removeEventListener("wheel", interrupt);
+      removeEventListener("touchstart", interrupt);
+      lenis.options.lerp = before;
+    };
+  };
+
   const goTo = (p: number) => {
     const el = section.current!;
     scrollToY(el.offsetTop + undwell(p) * (el.offsetHeight - innerHeight));
