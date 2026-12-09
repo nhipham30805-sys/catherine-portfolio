@@ -403,7 +403,16 @@ function HeroCopy({ onStart }: { onStart: () => void }) {
       <div className="hero-grid wrap">
         <h1 className="hero-title">
           <span className="hero-line">
-            <span className="hero-now">{HEADLINE}</span>
+            <span className="hero-now">
+              {/* On wide screens the headline sits as three lines: "Strategy," / "creative, SEO," / "AI. Sorted." */}
+              {HEADLINE.split(/(?<=^Strategy,|SEO,) /).map((part, i) => (
+                <span key={i}>
+                  {i > 0 && <br className="hero-br" />}
+                  {i > 0 && " "}
+                  {part}
+                </span>
+              ))}
+            </span>
           </span>
         </h1>
         <div className="hero-side">

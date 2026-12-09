@@ -1204,6 +1204,12 @@ main h1.display { animation: rise 0.9s var(--ease-out) backwards; }
 .skip-link:hover { color: var(--color-paper); text-decoration: underline; }
 @keyframes hero-rise { from { transform: translateY(105%); } }
 @keyframes hero-fade { from { opacity: 0; transform: translateY(16px); } }
+.hero-br { display: none; }
+@media (min-width: 1024px) {
+  /* "Strategy," / "creative, SEO," / "AI. Sorted." as three lines that fit the title column. */
+  .hero-br { display: inline; }
+  .hero-now { font-size: clamp(3rem, 7.2vw, 6.5rem); }
+}
 @media (prefers-reduced-motion: reduce) { .hero-past, .hero-now, .hero-side { animation: none; } }
 @media (max-width: 767px) { .hero-grid { bottom: 88px; gap: 20px; } .hero-side p { font-size: 0.95rem; } }
 

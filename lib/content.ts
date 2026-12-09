@@ -17,7 +17,7 @@ export const NAV = [
   { href: "/contact", name: "Contact", camp: "The View" },
 ];
 
-export const HEADLINE = "Strategy, SEO, AI. Sorted.";
+export const HEADLINE = "Strategy, creative, SEO, AI. Sorted.";
 export const SUBHEAD =
   "From marketing internships and sales to account management and digital marketing at BigDigital, I've explored it all with curiosity. Now combining that experience with AI and looking for my next SEO or digital marketing opportunity.";
 export const POSITIONING =

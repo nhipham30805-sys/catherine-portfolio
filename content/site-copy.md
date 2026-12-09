@@ -89,7 +89,7 @@ Interaction: the page opens on The Flight. The headline sits over the first fram
 
 Small label: BASE CAMP · HÒA BÌNH, VIETNAM
 
-Headline: Strategy, SEO, AI. Sorted. (Catherine removed "I was told to work hard.", Nov 2026)
+Headline: Strategy, creative, SEO, AI. Sorted. (Catherine removed "I was told to work hard.", Nov 2026; added "creative", Dec 2026)
 
 Subheadline: From marketing internships and sales to account management and digital marketing at BigDigital, I've explored it all with curiosity. Now combining that experience with AI and looking for my next SEO or digital marketing opportunity.
 
