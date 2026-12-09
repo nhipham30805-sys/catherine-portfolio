@@ -223,6 +223,9 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
 .doubt-glow, .doubt-veil, .doubt-ridges { position: absolute; inset: 0; pointer-events: none; }
 .doubt-glow { background: radial-gradient(60% 50% at 50% 72%, rgba(247, 221, 168, 0.9), rgba(217, 139, 50, 0.55) 35%, transparent 70%); }
 .doubt-veil { background: var(--color-night); opacity: 0; }
+/* Moonlit valley (Dec 2026): the WebGL ranges fill the stage; the flat SVG shapes stay only as the no-WebGL fallback. */
+.doubt-valley { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.has-valley .doubt-ridges { display: none; }
 /* The view over the ridge (Catherine's photo, Dec 2026): opens behind "#1 globally." with a dark scrim so the gold
    line and the certificate stay readable. The sunrise glow tints it warm (soft-light) rather than washing it out. */
 .doubt-photo { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: url("/images/doubt-ridge.jpg") center 38% / cover no-repeat; will-change: transform, opacity; }

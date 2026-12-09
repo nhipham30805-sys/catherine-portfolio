@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef } from "react";
 import { calm } from "@/lib/motion";
+import { mountValley } from "./valley";
 
 const LINES = ["I'm not smart enough for tech.", "I'm not smart enough for AI.", "I'm not enough."];
 const WIN = "#1 globally.";
@@ -57,6 +58,10 @@ export function TheDoubt() {
     const photo = el.querySelector<HTMLElement>("[data-photo]")!;
     const veil = el.querySelector<HTMLElement>("[data-veil]")!;
     const hills = Array.from(el.querySelectorAll<SVGSVGElement>("[data-ridge]"));
+    // The real ranges (WebGL). Where it runs, the flat SVG shapes are hidden and kept only as the fallback.
+    const still = calm();
+    const valley = mountValley(el.querySelector<HTMLCanvasElement>("[data-valley]")!, still);
+    if (valley) el.classList.add("has-valley");
 
     // The camera: 0 → 3 sinks into the valley through the doubts, 3 → 4 cranes up into the sunrise.
     const film = (ph: number) => {
@@ -68,7 +73,8 @@ export function TheDoubt() {
         h.style.transform = `translateY(${y.toFixed(2)}vh) scale(${(1 + down * 0.15 * depth).toFixed(3)})`;
         (h.lastElementChild as SVGPathElement).style.opacity = (up * (k < 2 ? 0.9 : 0.4)).toFixed(3);
       });
-      veil.style.opacity = (down * 0.55 * (1 - up)).toFixed(3);
+      valley?.set(down, up);
+      veil.style.opacity = (down * (valley ? 0.33 : 0.55) * (1 - up)).toFixed(3);
       // Over the ridge: the mountain photo opens up behind the win, settling from a slight push-in.
       photo.style.opacity = up.toFixed(3);
       photo.style.transform = `scale(${mix(1.14, 1, up).toFixed(3)})`;
@@ -76,9 +82,9 @@ export function TheDoubt() {
       glow.style.background = `radial-gradient(60% ${(10 + up * 40).toFixed(0)}% at 50% ${mix(100, 72, up).toFixed(0)}%, rgba(247, 221, 168, ${(up * 0.9).toFixed(3)}), rgba(217, 139, 50, ${(up * 0.55).toFixed(3)}) 35%, transparent 70%)`;
     };
 
-    if (calm()) {
+    if (still) {
       film(4);
-      return;
+      return () => valley?.stop();
     }
     gsap.registerPlugin(ScrollTrigger);
     const { out: steps, done } = edits();
@@ -112,7 +118,8 @@ export function TheDoubt() {
     });
     return () => {
       st.kill();
-      el.classList.remove("is-live");
+      valley?.stop();
+      el.classList.remove("is-live", "has-valley");
       text.textContent = WIN;
       line.classList.add("is-win");
       foot.classList.add("is-on");
@@ -132,6 +139,7 @@ export function TheDoubt() {
             </svg>
           ))}
         </div>
+        <canvas data-valley aria-hidden className="doubt-valley" />
         <div data-veil aria-hidden className="doubt-veil" />
         <div className="wrap doubt-copy">
           <p className="sr-only">
