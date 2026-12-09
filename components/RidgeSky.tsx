@@ -4,13 +4,17 @@ import { useEffect, useRef, type MutableRefObject } from "react";
 import { calm } from "@/lib/motion";
 
 // "Above the ridges" (chosen by Catherine Nov 2026, after the live sky on house-of-imaginaries.com; drawn from
-// scratch, nothing copied). A live sky behind "Solve smarter": three mountain ranges with rock texture, snow on the
-// far peaks and mist drifting between them; stars, the odd gold shooting star and a summit lit gold. The ranges rise
+// scratch, nothing copied), upgraded to "Above the clouds" (Dec 2026). A live sky behind "Solve smarter": three
+// mountain ranges lit from the sun (a bright face and a shadowed face), the far ranges fading into haze, a sea of
+// cloud filling the valleys, gold alpenglow on the high peaks and a tiny climber's headlamp creeping up the front
+// ridge; stars and the odd gold shooting star. The ranges rise
 // into place as the zoom lands (`rise` 0 to 1). It only draws while on screen, at reduced resolution. Visitors who
 // ask for less motion get one still frame; a device without WebGL keeps the plain dark background.
 const FRAG = `#version 300 es
 precision highp float;
 uniform vec2 R; uniform float T; uniform float rise;
+// "Above the clouds" look: light, haze, cloud-sea height and amount, alpenglow, sun warmth, headlamp.
+const float uL=.95,uH=.55,uS=.25,uSA=.95,uG=.95,uW=.9,uLp=1.;
 out vec4 o;
 vec3 hex(float r,float g,float b){return vec3(r,g,b)/255.;}
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -35,7 +39,7 @@ void main(){
     // sky: night above, warm ember glow low behind the summit
     col=mix(dusk*1.05,night,smoothstep(.2,.95,uv.y));
     vec2 sc=vec2(asp*.66,.46-lift);
-    col+=gold*exp(-length((p-sc)*vec2(.55,1.2))*4.2)*.55+ember*exp(-pow(uv.y-.25+lift,2.)*30.)*.18;
+    col+=(gold*exp(-length((p-sc)*vec2(.55,1.2))*4.2)*.55+ember*exp(-pow(uv.y-.25+lift,2.)*30.)*.18)*mix(.45,1.,uW);
     // thin high streaks of cloud, lit from below
     float hs=fbm(vec2(p.x*1.1+T*.012,p.y*10.));
     col=mix(col,mix(col,gold,.3),smoothstep(.6,.78,hs)*smoothstep(.42,.7,uv.y)*smoothstep(.95,.7,uv.y)*.55);
@@ -61,12 +65,25 @@ void main(){
         rock*=.82+.3*grit;
         rock*=.94+.1*strata;
         rock=mix(rock,rock*.72,gully*smoothstep(.0,.03,d)*(.6+.4*grit));
+        // real light: the face turned to the sun is lit, the far face falls into shadow
+        // broad slope (not the fine crags), so faces light as whole planes rather than streaks
+        float bx=.11;float bs=(ridge(p.x+bx,fr,sd)-ridge(p.x-bx,fr,sd))*amp/(2.*bx);
+        float lit=clamp(-bs*sign(sc.x-p.x)*2.2,-1.,1.)*smoothstep(0.,.08,abs(p.x-sc.x)+.02);
+        lit=lit*.75+.25*clamp(-sl*sign(sc.x-p.x),-1.,1.)*smoothstep(.06,0.,d);
+        rock*=mix(1.,mix(.5,1.38,lit*.5+.5),uL*exp(-d*4.));
+        // atmospheric perspective: far ranges and low slopes fade into blue haze
+        float far=1.-fk/2.;
+        rock=mix(rock,mix(mist,fog,.3),uH*(far-.5)*.6);
+        rock=mix(rock,mist*.9,uH*.3*smoothstep(.02,.18,d)*far);
         float near=exp(-abs(p.x-sc.x)*(1.4+fk*.8));
         float facing=clamp(-sl*clamp((p.x-sc.x)*5.,-1.,1.)*.7,0.,1.);
         rock+=gold*facing*near*(.4-fk*.12)*smoothstep(.18,0.,d)*(.7+.3*grit);
         if(k==0){float peak=smoothstep(base+amp*.45,base+amp*.85,top+lk);float sdep=.012+.04*fbm(vec2(p.x*5.,7.));float patchy=smoothstep(.38,.62,fbm(vec2(p.x*14.+d*30.,d*60.)+sd));float sn=peak*smoothstep(sdep,sdep*.35,d)*mix(.25,1.,patchy)*(.6+.4*grit);
           rock=mix(rock,mix(paper,honey,.35)*(.75+.25*near),sn*.9);}
         rock+=gold*(.55-fk*.2)*smoothstep(.008,0.,abs(d))*near*near;
+        // alpenglow: the highest sunward faces catch the last warm light
+        if(k<2){float hiP=smoothstep(base+amp*.45,base+amp*.95,top+lk);
+          rock+=mix(gold,honey,.45)*uG*hiP*smoothstep(.06,0.,d)*clamp(lit*.7+.3,0.,1.)*(.85-fk*.35);}
         col=mix(col,rock,cover);
       }
       if(k<2){
@@ -75,6 +92,27 @@ void main(){
         float fall=exp(-pow((uv.y-my)/.075,2.));
         col=mix(col,mix(fog,paper,.14)*(1.-fk*.18),smoothstep(.42,.74,mv)*fall*.62);
       }
+      // a sea of cloud fills the valleys between the middle and front ranges
+      if(k==1&&uSA>0.){
+        float sy=uS-lift*1.2;
+        float bill=sy+.09*(fbm(vec2(p.x*1.3-T*.008,T*.01+2.))-.45)+.03*fbm(vec2(p.x*5.-T*.018,5.))+.012*fbm(vec2(p.x*16.-T*.03,9.));
+        float cd=bill-uv.y;
+        float puff=fbm(vec2(p.x*3.5-T*.014,uv.y*8.+T*.01));
+        vec3 cc=mix(storm*.95,fog,.45+.4*puff);
+        cc=mix(cc,mix(paper,honey,.2),smoothstep(.035,0.,abs(cd))*.45*(.6+.4*puff));
+        cc+=gold*exp(-length((p-vec2(sc.x,sy))*vec2(.55,3.5))*2.6)*.4*uW;
+        cc=mix(cc,cc*.84,smoothstep(.02,.2,cd));
+        col=mix(col,cc,smoothstep(-.03,.07,cd)*(.55+.45*puff)*uSA);
+      }
+    }
+    // a climber's headlamp creeping up the front ridge
+    if(uLp>0.){
+      float per=54.;float ph=mod(T+20.,per)/per;
+      float lx=asp*(.2+.14*ph);
+      float ly=.04+.12*ridge(lx,3.4,19.)-lift*1.44+.004;
+      float dd=length(p-vec2(lx,ly))*R.y;
+      float fl=(.85+.15*sin(T*7.)*sin(T*3.1))*smoothstep(0.,.06,ph)*smoothstep(1.,.94,ph)*e;
+      col+=(honey*exp(-dd*.8)*1.3+gold*exp(-dd*.09)*.22)*fl*uLp;
     }
     col+=(h(gl_FragCoord.xy+fract(T*.37)*311.)-.5)*.035;
   // soft vignette for the words
